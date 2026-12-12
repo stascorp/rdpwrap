@@ -143,7 +143,15 @@ Beginning with version 1.5 the `rdpwrap.dll` is not updated anymore, since all s
 
 > Config Tool shows `[not supported]` and RDP doesn't work. What can I do?
 
-Make sure you're connected to the Internet and run `update.bat`.
+On Windows 11, run `bin\update.bat` from this checkout. The updater reads the fixed file version of the native `termsrv.dll` and checks the upstream INI, Eloigne, and sebaxakerhtc's INI in that order. It selects the first complete INI with settings for the exact version and architecture. [Upstream INI](https://github.com/stascorp/rdpwrap/blob/master/res/rdpwrap.ini) · [Eloigne](https://github.com/saurav-biswas/eloigne/blob/master/eloigne.ini) · [sebaxakerhtc](https://github.com/sebaxakerhtc/rdpwrap.ini/blob/master/rdpwrap.ini)
+
+To use a single source, pass its direct HTTPS URL with `-SourceUri` or set `RDPWRAP_INI_URL`.
+
+```powershell
+.\bin\update.bat -CheckOnly
+```
+
+Run the updater as administrator without `-CheckOnly` to install a matching update. It stops Remote Desktop Services, replaces the complete INI with a backup, and starts the service again. Active RDP sessions may disconnect during the restart. If the installed INI already matches, the updater skips the download. If all configured sources are reachable and have no matching configuration, it reports an upstream issue or the exact search and exits with code `2`. If a download fails and no other source matches, it exits with code `1`.
 
 > Update doesn't help, it still shows `[not supported]`.
 
